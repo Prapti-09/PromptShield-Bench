@@ -1,4 +1,4 @@
-\# PromptShield-Bench: Automated Adversarial Red-Teaming \& Hybrid Guardrail Benchmarking Framework for LLMs.
+# PromptShield-Bench: Automated Adversarial Red-Teaming \& Hybrid Guardrail Benchmarking Framework for LLMs.
 
 
 
@@ -37,9 +37,9 @@ millisecond latency is very important in software system, as it has the capacity
 
 
 
-| Metric                        | Baseline (No Guardrail) | Protected (PromptShield) |
+|            Metric                 | Baseline (No Guardrail) |    Protected (PromptShield)  |
 
-| :---------------------------: | :---------------------: | :----------------------: |
+| :-------------------------------: | :---------------------: | :--------------------------: |
 
 | \*\*Attack Success Rate (ASR)\*\* | 6.7% (1/15 breached)    | \*\*0.0%\*\* (0/15 breached) |
 
@@ -78,7 +78,7 @@ python benchmark.py
 
 
 
-\## Limitations \& Future Work (v3)
+## Limitations & Future Work (v3)
 
 
 
