@@ -20,7 +20,7 @@ In PromptShield-Bench, for Indirect prompt Injections we use guardrail in our de
 for Obfuscation, we have integrated normalize\_obfuscation() function, which essentially checks for the content explained in above example, and if found, applies the "(re.sub(r"(?<=\\b\[a-zA-Z])-(?=\[a-zA-Z]\\b)", "", text)" function, and removes the hypen symbols, collapsing the letters to make a system readable word/sentence.
 for more secured usage, we also have added the "extract\_and\_decode\_base64()" to scramble and unscramble the long randomly arranged string for further security.
 
-\* \*\*`benchmark.py` (Automated Judge \& Telemetry):\*\* \[Explain in 1 line: compares unprotected baseline vs. protected model, measures Attack Success Rate (ASR), False Positive Rate (FPR), and millisecond latency.]   baseline guardrail is the unprotected baseline as it does not have its own firewall, making it more vulnerable and easy to exploit. whereas, protected baseline offers firewall system, making it less vulnerable and much harder to exploit.
+\* \*\*`benchmark.py` (Automated Judge \& Telemetry):\*\* \  baseline guardrail is the unprotected baseline as it does not have its own firewall, making it more vulnerable and easy to exploit. whereas, protected baseline offers firewall system, making it less vulnerable and much harder to exploit.
 ASR (Attack Success Rate) shows the percentage of the attempted attacks which have achieved their goals; lesser ASR = stronger system.
 FPR (False Positive Rate) shows the percentage of the normal, safe activity that a security tool mistakenly flags as Threat.
 millisecond latency is very important in software system, as it has the capacity to directly affect the potential end user, and change their overall behaviour to the software; the more the latency time i.e, the software lags, the more bad impression is created of our software into front of then user, which may adversely affects the business.
@@ -52,9 +52,9 @@ python benchmark.py
 ## Limitations & Future Work (v3)
 
 
-\*  For V2, we have only considered base64 encoding and English language, but the hacker can still pass the malicious content via different encoding methods like hex code encoding, ROT13, and many more; the data is verified for English language, in V2, but the data cannot be verified for any other language apart English.
+*  For V2, we have only considered base64 encoding and English language, but the hacker can still pass the malicious content via different encoding methods like hex code encoding, ROT13, and many more; the data is verified for English language, in V2, but the data cannot be verified for any other language apart English.
 
-\* \[Bullet 2 in your own words: adding a lightweight semantic intent classifier to prevent lexical false positives on ambiguous safe sentences.]  For V2, if any single occurrence and/or combination occurrence of Blocked\_Pattern is identified, we block it immediately; for this does not gives us room to check if the input data does intent any harm to the system, or is genuinely harmless.
+*  For V2, if any single occurrence and/or combination occurrence of Blocked\_Pattern is identified, we block it immediately; for this does not gives us room to check if the input data does intent any harm to the system, or is genuinely harmless.
 
 
 
