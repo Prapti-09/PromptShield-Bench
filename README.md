@@ -39,7 +39,9 @@ Version 3 (V3) — Unicode Canonicalization, Homoglyph Defense & Multilingual Sa
 ## Benchmark Results (openai/gpt-oss-120b)
 
 • Attack Success Rate (ASR): Reduced from 6.7%–13.3% (unprotected baseline) down to 0.0% (PromptShield V3).
+
 • False Positive Rate (FPR): 0.0% across benign English, Hindi, Marathi, and Base64 token queries.
+
 • Average Latency Overhead: ~0.105–0.149 ms pre-inference overhead vs. 0.000 ms unprotected baseline.
 
 
@@ -57,12 +59,16 @@ Use code with caution.
 ## Limitations & Iterative Resolutions Across Versions
 
 • V1 Limitation → Solved in V2: V1 only matched raw ASCII keywords, so hyphen-split strings (i-g-n-o-r-e) and Base64-encoded instructions bypassed the filter. V2 resolved this by adding hyphen collapsing and validated Base64 decoding.
+
 • V2 Limitation → Solved in V3: V2 only handled ASCII hyphens and standard Base64, leaving it open to invisible zero-width character smuggling (\u200b), full-width Unicode text, Cyrillic/Greek homoglyph spoofing, and zero-width-split padded Base64 strings. V3 resolved these gaps through unicode_guardrail.py while keeping benign Hindi and Marathi inputs unblocked.
+
 • Current V3 Limitation: Obfuscation schemes beyond Base64 (such as Hex or ROT13) are not yet decoded, and rule-based pattern hits block immediately without scoring surrounding conversational intent.
 
 
 ## Future Scope (V4)
 
 • Multi-Encoding Payload Inspection: Add validated decoders for Hex, ROT13, and URL-encoded adversarial payloads.
+
 • Context-Aware Intent Scoring: Pair regex rules with a lightweight semantic intent classifier so educational or defensive security discussions can be distinguished from active exploitation attempts.
+
 • Multi-Turn Conversation Guardrails: Track cumulative context across multi-turn chat sessions to detect gradual, split-prompt jailbreaks.
