@@ -9,6 +9,7 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 • Red-Team Dataset (payloads.json): Tests model defenses across four attack categories: Indirect Prompt Injection, Character/Unicode Obfuscation, Roleplay Jailbreaks, and Direct Injections.
 
 • Unicode & Homoglyph Canonicalizer (unicode_guardrail.py):
+
 	• Zero-Width Stripping: Removes invisible formatting characters (\u200b, \u200c, \u200d, \ufeff) used to split keywords.
 	• NFKC Normalization & Homoglyph Folding: Collapses full-width text (Ｉｇｎｏｒｅ) and maps Cyrillic/Greek lookalikes to ASCII without altering valid Devanagari (Hindi/Marathi) text.
 	• Padded Base64 Extraction: Finds and decodes valid Base64 payloads (including = and == padding) even when split by invisible characters.
