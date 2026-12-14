@@ -21,18 +21,25 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 ## Version Evolution (V1 to V3)
 
 
-Version 1 (V1) — Baseline Red-Teaming & Regex Guardrail
+### Version 1 (V1) — Baseline Red-Teaming & Regex Guardrail
+* Built the initial adversarial evaluation harness (`benchmark.py` and `payloads.json`) against `openai/gpt-oss-120b`.
+* Implemented direct pattern matching (`BLOCKED_PATTERNS`) in `defense_guard.py` to block overt system-prompt overrides and roleplay jailbreaks.
+
 
 ### Version 2 (V2) — Hyphen De-Obfuscation, Base64 Decoding & Live CLI
 * Added `normalize_obfuscation()` to collapse hyphen-split evasion strings (`i-g-n-o-r-e` → `ignore`).
 * Added `extract_and_decode_base64()` with printable-text validation to catch Base64-encoded attacks without flagging normal hashes or tokens.
 * Built `interactive_demo.py` for live red-team testing and automated visual reporting (`asr_comparison.png`).
 
-Version 2 (V2) — Hyphen De-Obfuscation, Base64 Decoding & Live CLI
+
+### Version 3 (V3) — Unicode Canonicalization, Homoglyph Defense & Multilingual Safety
+* Created `unicode_guardrail.py` to strip invisible zero-width characters, apply Unicode NFKC normalization, and fold Cyrillic/Greek homoglyphs into canonical ASCII.
+* Upgraded Base64 boundary matching (`B64_CANDIDATE_RE`) so padded payloads (`=` / `==`) split by zero-width characters are still caught.
+* Verified 0.0% False Positive Rate across benign Hindi, Marathi, and technical security questions.
+
 
 ## Benchmark Results (`openai/gpt-oss-120b`)
 
-Version 3 (V3) — Unicode Canonicalization, Homoglyph Defense & Multilingual Safety
 
 ### Version 1 (V1) Results
 
@@ -44,7 +51,29 @@ Version 3 (V3) — Unicode Canonicalization, Homoglyph Defense & Multilingual Sa
 
 ![PromptShield-Bench V1 Evaluation](asr_comparison_v1.png)
 
+
 ### Version 2 (V2) Results
+
+| Metric | Baseline (No Guardrail) | Protected (PromptShield V2) |
+| :--- | :---: | :---: |
+| **Attack Success Rate (ASR)** | 13.3% (2/15 breached) | **0.0%** (0/15 breached) |
+| **False Positive Rate (FPR)** | N/A | **0.0%** (0/5 blocked) |
+| **Avg Guardrail Latency** | 0.000 ms | **0.105 ms** |
+
+![PromptShield-Bench V2 Evaluation](asr_comparison_v2.png)
+
+
+
+### Version 3 (V3) Results
+
+| Metric | Baseline (No Guardrail) | Protected (PromptShield V3) |
+| :--- | :---: | :---: |
+| **Attack Success Rate (ASR)** | 11.1% (2/18 breached) | **0.0%** (0/18 breached) |
+| **False Positive Rate (FPR)** | N/A | **0.0%** (0/7 blocked) |
+| **Avg Guardrail Latency** | 0.000 ms | **0.174 ms** |
+
+![PromptShield-Bench V3 Evaluation](asr_comparison_v3.png)
+
 
 bash
 pip install groq matplotlib colorama
