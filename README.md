@@ -1,4 +1,4 @@
-PromptShield-Bench (V3): Adversarial Red-Teaming & Hybrid Guardrail Framework for LLMs
+##PromptShield-Bench (V3): Adversarial Red-Teaming & Hybrid Guardrail Framework for LLMs
 
 Indirect Prompt Injection happens when hidden commands sit inside normal user text, causing an LLM to execute untrusted instructions or leak system prompts. Attackers also disguise malicious phrases with hyphens (i-g-n-o-r-e), invisible zero-width characters (\u200b), or visually identical Cyrillic and Greek letters (іgnore) that bypass naive keyword filters.
 PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canonicalization and inspection pipeline (unicode_guardrail.py and defense_guard.py). It removes obfuscation, decodes hidden Base64 payloads, and blocks attacks in sub-millisecond time while keeping 0.0% False Positives on benign English, Hindi, and Marathi queries.
