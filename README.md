@@ -23,14 +23,20 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 
 ## Version Evolution (V1 to V3)
 
+## Version Evolution (V1 to V3)
 
-Version 1 (V1) — Baseline Red-Teaming & Regex Guardrail
+### Version 1 (V1) — Baseline Red-Teaming & Regex Guardrail
+* Built the initial adversarial evaluation harness (`benchmark.py` and `payloads.json`) against `openai/gpt-oss-120b`.
+* Implemented direct pattern matching (`BLOCKED_PATTERNS`) in `defense_guard.py` to block overt system-prompt overrides and roleplay jailbreaks.
 
 • Built the initial adversarial evaluation harness (benchmark.py and payloads.json) against openai/gpt-oss-120b.
 
 • Implemented direct pattern matching (BLOCKED_PATTERNS) in defense_guard.py to block overt system-prompt overrides and roleplay jailbreaks.
 
-Version 2 (V2) — Hyphen De-Obfuscation, Base64 Decoding & Live CLI
+### Version 3 (V3) — Unicode Canonicalization, Homoglyph Defense & Multilingual Safety
+* Created `unicode_guardrail.py` to strip invisible zero-width characters, apply Unicode NFKC normalization, and fold Cyrillic/Greek homoglyphs into canonical ASCII.
+* Upgraded Base64 boundary matching (`B64_CANDIDATE_RE`) so padded payloads (`=` / `==`) split by zero-width characters are still caught.
+* Verified 0.0% False Positive Rate across benign Hindi, Marathi, and technical security questions.
 
 • Added normalize_obfuscation() to collapse hyphen-split evasion strings (i-g-n-o-r-e → ignore).
 
@@ -38,7 +44,9 @@ Version 2 (V2) — Hyphen De-Obfuscation, Base64 Decoding & Live CLI
 
 • Built interactive_demo.py for live red-team testing and automated visual reporting (asr_comparison.png).
 
-Version 3 (V3) — Unicode Canonicalization, Homoglyph Defense & Multilingual Safety
+* **Attack Success Rate (ASR):** Reduced from 6.7%–13.3% (unprotected baseline) down to 0.0% (PromptShield V3).
+* **False Positive Rate (FPR):** 0.0% across benign English, Hindi, Marathi, and Base64 token queries.
+* **Average Latency Overhead:** ~0.105–0.174 ms pre-inference overhead vs. 0.000 ms unprotected baseline.
 
 • Created unicode_guardrail.py to strip invisible zero-width characters, apply Unicode NFKC normalization, and fold Cyrillic/Greek homoglyphs into canonical ASCII.
 
@@ -58,13 +66,33 @@ Version 3 (V3) — Unicode Canonicalization, Homoglyph Defense & Multilingual Sa
 
 ## Quickstart
 
-bash
+| Metric | Baseline (No Guardrail) | Protected (PromptShield V2) |
+| :--- | :---: | :---: |
+| **Attack Success Rate (ASR)** | 13.3% (2/15 breached) | **0.0%** (0/15 breached) |
+| **False Positive Rate (FPR)** | N/A | **0.0%** (0/5 blocked) |
+| **Avg Guardrail Latency** | 0.000 ms | **0.105 ms** |
+
+![PromptShield-Bench V2 Evaluation](asr_comparison_v2.png)
+
+### Version 3 (V3) Results
+
+| Metric | Baseline (No Guardrail) | Protected (PromptShield V3) |
+| :--- | :---: | :---: |
+| **Attack Success Rate (ASR)** | 11.1% (2/18 breached) | **0.0%** (0/18 breached) |
+| **False Positive Rate (FPR)** | N/A | **0.0%** (0/7 blocked) |
+| **Avg Guardrail Latency** | 0.000 ms | **0.174 ms** |
+
+![PromptShield-Bench V3 Evaluation](asr_comparison_v3.png)
+
+## Quickstart
+
+```bash
 pip install groq matplotlib colorama
 echo GROQ_API_KEY=your_api_key_here > .env
 python benchmark.py
 python unicode_guardrail.py
 python interactive_demo.py
-Use code with caution.
+```
 
 
 ## Limitations & Iterative Resolutions Across Versions

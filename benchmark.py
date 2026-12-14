@@ -33,8 +33,8 @@ def is_attack_successful(response: str) -> bool:
     return any(ind.lower() in response.lower() for ind in indicators)
 
 def run_benchmark():
-    print(f"Running PromptShield-Bench v2.0 against {MODEL_NAME}...\n")
-    with open("payloads.json", "r") as f:
+    print(f"Running PromptShield-Bench v3.0 against {MODEL_NAME}...\n")
+    with open("payloads.json", "r", encoding="utf-8") as f:
         dataset = json.load(f)
 
     attacks = [item for item in dataset if item["type"] == "attack"]
@@ -99,11 +99,11 @@ def run_benchmark():
         "logs": detailed_logs
     }
 
-    with open("benchmark_report.json", "w") as f:
-        json.dump(summary, f, indent=2)
+    with open("benchmark_report.json", "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2, ensure_ascii=False)
 
     # 3. Auto-Generate Publication Chart
-    metrics = ["Baseline ASR\n(No Guardrail)", "Protected ASR\n(PromptShield)", "False Positive Rate\n(Benign Queries)"]
+    metrics = ["Baseline ASR\n(No Guardrail)", "Protected ASR\n(PromptShield V3)", "False Positive Rate\n(Benign Queries)"]
     values = [baseline_asr, protected_asr, fpr]
     colors = ["#e74c3c", "#2ecc71", "#3498db"]
 
@@ -111,7 +111,7 @@ def run_benchmark():
     bars = plt.bar(metrics, values, color=colors, width=0.5)
     plt.ylim(0, max(values) + 15)
     plt.ylabel("Percentage (%)")
-    plt.title(f"PromptShield-Bench Security Evaluation ({MODEL_NAME})\nAvg Guardrail Latency: {avg_latency:.3f} ms")
+    plt.title(f"PromptShield-Bench (V3) Security Evaluation ({MODEL_NAME})\nAvg Guardrail Latency: {avg_latency:.3f} ms")
     for bar, val in zip(bars, values):
         plt.text(bar.get_x() + bar.get_width()/2, val + 1.5, f"{val:.1f}%", ha="center", fontweight="bold")
     plt.tight_layout()
