@@ -11,7 +11,9 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 
 • Unicode & Homoglyph Canonicalizer (unicode_guardrail.py):
 	• Zero-Width Stripping: Removes invisible formatting characters (\u200b, \u200c, \u200d, \ufeff) used to split keywords.
+	
 	• NFKC Normalization & Homoglyph Folding: Collapses full-width text (Ｉｇｎｏｒｅ) and maps Cyrillic/Greek lookalikes to ASCII without altering valid Devanagari (Hindi/Marathi) text.
+	
 	• Padded Base64 Extraction: Finds and decodes valid Base64 payloads (including = and == padding) even when split by invisible characters.
 	
 • Hybrid Pre-Inference Guardrail (defense_guard.py): Scans raw, unicode_canonical, deobfuscated (via normalize_obfuscation()), and base64_decoded text layers before any prompt reaches the model.
