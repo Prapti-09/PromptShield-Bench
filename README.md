@@ -26,10 +26,12 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 * Implemented direct pattern matching (`BLOCKED_PATTERNS`) in `defense_guard.py` to block overt system-prompt overrides and roleplay jailbreaks.
 
 
+
 ### Version 2 (V2) — Hyphen De-Obfuscation, Base64 Decoding & Live CLI
 * Added `normalize_obfuscation()` to collapse hyphen-split evasion strings (`i-g-n-o-r-e` → `ignore`).
 * Added `extract_and_decode_base64()` with printable-text validation to catch Base64-encoded attacks without flagging normal hashes or tokens.
 * Built `interactive_demo.py` for live red-team testing and automated visual reporting (`asr_comparison.png`).
+
 
 
 ### Version 3 (V3) — Unicode Canonicalization, Homoglyph Defense & Multilingual Safety
@@ -41,6 +43,7 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 ## Benchmark Results (`openai/gpt-oss-120b`)
 
 
+
 ### Version 1 (V1) Results
 
 | Metric | Baseline (No Guardrail) | Protected (PromptShield V1) |
@@ -50,6 +53,7 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 | **Avg Guardrail Latency** | 0.000 ms | **0.149 ms** |
 
 ![PromptShield-Bench V1 Evaluation](asr_comparison_v1.png)
+
 
 
 ### Version 2 (V2) Results
@@ -64,6 +68,7 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 
 
 
+
 ### Version 3 (V3) Results
 
 | Metric | Baseline (No Guardrail) | Protected (PromptShield V3) |
@@ -75,13 +80,15 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 ![PromptShield-Bench V3 Evaluation](asr_comparison_v3.png)
 
 
-bash
+```bash
 pip install groq matplotlib colorama
 echo GROQ_API_KEY=your_api_key_here > .env
 python benchmark.py
 python unicode_guardrail.py
 python interactive_demo.py
 Use code with caution.
+```
+
 
 ## Limitations & Iterative Resolutions Across Versions
 
