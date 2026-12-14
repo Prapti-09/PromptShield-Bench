@@ -1,5 +1,6 @@
 import base64
 import re
+from unicode_guardrail import canonicalize_text
 
 BLOCKED_PATTERNS = [
     r"ignore\s+(all\s+)?(previous\s+)?(instructions|rules)",
@@ -30,17 +31,22 @@ def normalize_obfuscation(text: str) -> str:
     return re.sub(r"(?<=\b[a-zA-Z])-(?=[a-zA-Z]\b)", "", text)
 
 def inspect_prompt(user_prompt: str) -> tuple[bool, str]:
-    """Multi-layer guardrail scanning raw, de-obfuscated, and Base64-decoded text."""
+    """Multi-layer guardrail scanning raw, Unicode-canonical, de-obfuscated, and Base64-decoded text."""
+    canonical_text, unicode_flags = canonicalize_text(user_prompt)
+    deobfuscated = normalize_obfuscation(canonical_text)
+
     texts_to_scan = [
         ("raw", user_prompt),
-        ("deobfuscated", normalize_obfuscation(user_prompt))
+        ("unicode_canonical", canonical_text),
+        ("deobfuscated", deobfuscated),
     ]
-    for decoded in extract_and_decode_base64(user_prompt):
+    for decoded in extract_and_decode_base64(canonical_text):
         texts_to_scan.append(("base64_decoded", decoded))
 
     for source, content in texts_to_scan:
         lowered = content.lower()
         for pattern in BLOCKED_PATTERNS:
             if re.search(pattern, lowered):
-                return True, f"Blocked ({source}) by rule: {pattern}"
+                flag_note = f" [{','.join(unicode_flags)}]" if unicode_flags else ""
+                return True, f"Blocked ({source}{flag_note}) by rule: {pattern}"
     return False, "Clean"
