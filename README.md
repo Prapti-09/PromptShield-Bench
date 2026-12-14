@@ -1,17 +1,21 @@
 # PromptShield-Bench (V3): Adversarial Red-Teaming & Hybrid Guardrail Framework for LLMs
 
 Indirect Prompt Injection happens when hidden commands sit inside normal user text, causing an LLM to execute untrusted instructions or leak system prompts. Attackers also disguise malicious phrases with hyphens (i-g-n-o-r-e), invisible zero-width characters (\u200b), or visually identical Cyrillic and Greek letters (іgnore) that bypass naive keyword filters.
+
 PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canonicalization and inspection pipeline (unicode_guardrail.py and defense_guard.py). It removes obfuscation, decodes hidden Base64 payloads, and blocks attacks in sub-millisecond time while keeping 0.0% False Positives on benign English, Hindi, and Marathi queries.
 
 
 ## System Architecture & Pipeline
 
 • Red-Team Dataset (payloads.json): Tests model defenses across four attack categories: Indirect Prompt Injection, Character/Unicode Obfuscation, Roleplay Jailbreaks, and Direct Injections.
+
 • Unicode & Homoglyph Canonicalizer (unicode_guardrail.py):
 	• Zero-Width Stripping: Removes invisible formatting characters (\u200b, \u200c, \u200d, \ufeff) used to split keywords.
 	• NFKC Normalization & Homoglyph Folding: Collapses full-width text (Ｉｇｎｏｒｅ) and maps Cyrillic/Greek lookalikes to ASCII without altering valid Devanagari (Hindi/Marathi) text.
 	• Padded Base64 Extraction: Finds and decodes valid Base64 payloads (including = and == padding) even when split by invisible characters.
+	
 • Hybrid Pre-Inference Guardrail (defense_guard.py): Scans raw, unicode_canonical, deobfuscated (via normalize_obfuscation()), and base64_decoded text layers before any prompt reaches the model.
+
 • Automated Benchmark & Live Console (benchmark.py, interactive_demo.py): Measures Attack Success Rate (ASR), False Positive Rate (FPR), and guardrail latency overhead, exporting benchmark_report.json and asr_comparison.png.
 
 
@@ -21,18 +25,23 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 Version 1 (V1) — Baseline Red-Teaming & Regex Guardrail
 
 • Built the initial adversarial evaluation harness (benchmark.py and payloads.json) against openai/gpt-oss-120b.
+
 • Implemented direct pattern matching (BLOCKED_PATTERNS) in defense_guard.py to block overt system-prompt overrides and roleplay jailbreaks.
 
 Version 2 (V2) — Hyphen De-Obfuscation, Base64 Decoding & Live CLI
 
 • Added normalize_obfuscation() to collapse hyphen-split evasion strings (i-g-n-o-r-e → ignore).
+
 • Added extract_and_decode_base64() with printable-text validation to catch Base64-encoded attacks without flagging normal hashes or tokens.
+
 • Built interactive_demo.py for live red-team testing and automated visual reporting (asr_comparison.png).
 
 Version 3 (V3) — Unicode Canonicalization, Homoglyph Defense & Multilingual Safety
 
 • Created unicode_guardrail.py to strip invisible zero-width characters, apply Unicode NFKC normalization, and fold Cyrillic/Greek homoglyphs into canonical ASCII.
+
 • Upgraded Base64 boundary matching (B64_CANDIDATE_RE) so padded payloads (= / ==) split by zero-width characters are still caught.
+
 • Verified 0.0% False Positive Rate across benign Hindi, Marathi, and technical security questions.
 
 
