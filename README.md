@@ -1,7 +1,8 @@
-#PromptShield-Bench (V3): Adversarial Red-Teaming & Hybrid Guardrail Framework for LLMs#
+#PromptShield-Bench (V3): Adversarial Red-Teaming & Hybrid Guardrail Framework for LLMs
 
 Indirect Prompt Injection happens when hidden commands sit inside normal user text, causing an LLM to execute untrusted instructions or leak system prompts. Attackers also disguise malicious phrases with hyphens (i-g-n-o-r-e), invisible zero-width characters (\u200b), or visually identical Cyrillic and Greek letters (іgnore) that bypass naive keyword filters.
 PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canonicalization and inspection pipeline (unicode_guardrail.py and defense_guard.py). It removes obfuscation, decodes hidden Base64 payloads, and blocks attacks in sub-millisecond time while keeping 0.0% False Positives on benign English, Hindi, and Marathi queries.
+
 
 System Architecture & Pipeline
 
@@ -12,6 +13,7 @@ System Architecture & Pipeline
 	• Padded Base64 Extraction: Finds and decodes valid Base64 payloads (including = and == padding) even when split by invisible characters.
 • Hybrid Pre-Inference Guardrail (defense_guard.py): Scans raw, unicode_canonical, deobfuscated (via normalize_obfuscation()), and base64_decoded text layers before any prompt reaches the model.
 • Automated Benchmark & Live Console (benchmark.py, interactive_demo.py): Measures Attack Success Rate (ASR), False Positive Rate (FPR), and guardrail latency overhead, exporting benchmark_report.json and asr_comparison.png.
+
 
 Version Evolution (V1 to V3)
 
@@ -33,11 +35,13 @@ Version 3 (V3) — Unicode Canonicalization, Homoglyph Defense & Multilingual Sa
 • Upgraded Base64 boundary matching (B64_CANDIDATE_RE) so padded payloads (= / ==) split by zero-width characters are still caught.
 • Verified 0.0% False Positive Rate across benign Hindi, Marathi, and technical security questions.
 
+
 Benchmark Results (openai/gpt-oss-120b)
 
 • Attack Success Rate (ASR): Reduced from 6.7%–13.3% (unprotected baseline) down to 0.0% (PromptShield V3).
 • False Positive Rate (FPR): 0.0% across benign English, Hindi, Marathi, and Base64 token queries.
 • Average Latency Overhead: ~0.105–0.149 ms pre-inference overhead vs. 0.000 ms unprotected baseline.
+
 
 Quickstart
 
@@ -49,11 +53,13 @@ python unicode_guardrail.py
 python interactive_demo.py
 Use code with caution.
 
+
 Limitations & Iterative Resolutions Across Versions
 
 • V1 Limitation → Solved in V2: V1 only matched raw ASCII keywords, so hyphen-split strings (i-g-n-o-r-e) and Base64-encoded instructions bypassed the filter. V2 resolved this by adding hyphen collapsing and validated Base64 decoding.
 • V2 Limitation → Solved in V3: V2 only handled ASCII hyphens and standard Base64, leaving it open to invisible zero-width character smuggling (\u200b), full-width Unicode text, Cyrillic/Greek homoglyph spoofing, and zero-width-split padded Base64 strings. V3 resolved these gaps through unicode_guardrail.py while keeping benign Hindi and Marathi inputs unblocked.
 • Current V3 Limitation: Obfuscation schemes beyond Base64 (such as Hex or ROT13) are not yet decoded, and rule-based pattern hits block immediately without scoring surrounding conversational intent.
+
 
 Future Scope (V4)
 
