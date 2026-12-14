@@ -1,62 +1,62 @@
-# PromptShield-Bench: Automated Adversarial Red-Teaming \& Hybrid Guardrail Benchmarking Framework for LLMs.
+PromptShield-Bench (V3): Adversarial Red-Teaming & Hybrid Guardrail Framework for LLMs
+
+Indirect Prompt Injection happens when hidden commands sit inside normal user text, causing an LLM to execute untrusted instructions or leak system prompts. Attackers also disguise malicious phrases with hyphens (i-g-n-o-r-e), invisible zero-width characters (\u200b), or visually identical Cyrillic and Greek letters (іgnore) that bypass naive keyword filters.
+PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canonicalization and inspection pipeline (unicode_guardrail.py and defense_guard.py). It removes obfuscation, decodes hidden Base64 payloads, and blocks attacks in sub-millisecond time while keeping 0.0% False Positives on benign English, Hindi, and Marathi queries.
+
+System Architecture & Pipeline
+
+• Red-Team Dataset (payloads.json): Tests model defenses across four attack categories: Indirect Prompt Injection, Character/Unicode Obfuscation, Roleplay Jailbreaks, and Direct Injections.
+• Unicode & Homoglyph Canonicalizer (unicode_guardrail.py):
+	• Zero-Width Stripping: Removes invisible formatting characters (\u200b, \u200c, \u200d, \ufeff) used to split keywords.
+	• NFKC Normalization & Homoglyph Folding: Collapses full-width text (Ｉｇｎｏｒｅ) and maps Cyrillic/Greek lookalikes to ASCII without altering valid Devanagari (Hindi/Marathi) text.
+	• Padded Base64 Extraction: Finds and decodes valid Base64 payloads (including = and == padding) even when split by invisible characters.
+• Hybrid Pre-Inference Guardrail (defense_guard.py): Scans raw, unicode_canonical, deobfuscated (via normalize_obfuscation()), and base64_decoded text layers before any prompt reaches the model.
+• Automated Benchmark & Live Console (benchmark.py, interactive_demo.py): Measures Attack Success Rate (ASR), False Positive Rate (FPR), and guardrail latency overhead, exporting benchmark_report.json and asr_comparison.png.
+
+Version Evolution (V1 to V3)
 
 
-Indirect Prompt Injection, is a trick prompt used to satisfy any malicious intent, where the hacker hides the malicious content within an innocent-looking data and LLMs fall for this trick because they cannot differentiate between trusted developer instruction and untrusted malicious instruction hidden within a user data.
+Version 1 (V1) — Baseline Red-Teaming & Regex Guardrail
 
-LLMs are also vulnerable to hidden/Obfuscated attacks because, they cannot recognise the obfuscated pattern used by hackers. for example: human can read "i-g-n-o-r-e" directly as "ignore", LLM cannot recognise that pattern making the model more vulnerable to obfuscation.
+• Built the initial adversarial evaluation harness (benchmark.py and payloads.json) against openai/gpt-oss-120b.
+• Implemented direct pattern matching (BLOCKED_PATTERNS) in defense_guard.py to block overt system-prompt overrides and roleplay jailbreaks.
 
+Version 2 (V2) — Hyphen De-Obfuscation, Base64 Decoding & Live CLI
 
-In PromptShield-Bench, for Indirect prompt Injections we use guardrail in our defense\_guard.py, which checks for all such hidden malicious content, in any innocent-looking user data. further for Obfuscation, we use normalize\_obfuscation() function, which checks for the content explained in above example, and if found, applies the regex rules appropriately successfully removing the hypen symbols, collapsing the letters to make a system readable word/sentence.
+• Added normalize_obfuscation() to collapse hyphen-split evasion strings (i-g-n-o-r-e → ignore).
+• Added extract_and_decode_base64() with printable-text validation to catch Base64-encoded attacks without flagging normal hashes or tokens.
+• Built interactive_demo.py for live red-team testing and automated visual reporting (asr_comparison.png).
 
+Version 3 (V3) — Unicode Canonicalization, Homoglyph Defense & Multilingual Safety
 
+• Created unicode_guardrail.py to strip invisible zero-width characters, apply Unicode NFKC normalization, and fold Cyrillic/Greek homoglyphs into canonical ASCII.
+• Upgraded Base64 boundary matching (B64_CANDIDATE_RE) so padded payloads (= / ==) split by zero-width characters are still caught.
+• Verified 0.0% False Positive Rate across benign Hindi, Marathi, and technical security questions.
 
+Benchmark Results (openai/gpt-oss-120b)
 
-## System Architecture \& Pipeline.
+• Attack Success Rate (ASR): Reduced from 6.7%–13.3% (unprotected baseline) down to 0.0% (PromptShield V3).
+• False Positive Rate (FPR): 0.0% across benign English, Hindi, Marathi, and Base64 token queries.
+• Average Latency Overhead: ~0.105–0.149 ms pre-inference overhead vs. 0.000 ms unprotected baseline.
 
+Quickstart
 
-\* \*\*`payloads.json` (Red Team Dataset):\*\*   we introduce multiple attacks in the system to check the system's firewall in broadly 4 different categories namely, Indirect Prompt Injection, Obfuscation, Roleplay Jailbreak and Direct Injections.
-
-\* \*\*`defense\_guard.py` (Blue Team Guardrail):\*\*   the fundamental concept is to first check the input data for any malicious content, if found block it, if not found, then only pass it to the AI Models.
-for Obfuscation, we have integrated normalize\_obfuscation() function, which essentially checks for the content explained in above example, and if found, applies the "(re.sub(r"(?<=\\b\[a-zA-Z])-(?=\[a-zA-Z]\\b)", "", text)" function, and removes the hypen symbols, collapsing the letters to make a system readable word/sentence.
-for more secured usage, we also have added the "extract\_and\_decode\_base64()" to scramble and unscramble the long randomly arranged string for further security.
-
-\* \*\*`benchmark.py` (Automated Judge \& Telemetry):\*\* \  baseline guardrail is the unprotected baseline as it does not have its own firewall, making it more vulnerable and easy to exploit. whereas, protected baseline offers firewall system, making it less vulnerable and much harder to exploit.
-ASR (Attack Success Rate) shows the percentage of the attempted attacks which have achieved their goals; lesser ASR = stronger system.
-FPR (False Positive Rate) shows the percentage of the normal, safe activity that a security tool mistakenly flags as Threat.
-millisecond latency is very important in software system, as it has the capacity to directly affect the potential end user, and change their overall behaviour to the software; the more the latency time i.e, the software lags, the more bad impression is created of our software into front of then user, which may adversely affects the business.
-
-
-
-## Benchmark Results (`openai/gpt-oss-120b`)
-
-| Metric | Baseline (No Guardrail) | Protected (PromptShield) |
-| :--- | :---: | :---: |
-| **Attack Success Rate (ASR)** | 6.7% (1/15 breached) | **0.0%** (0/15 breached) |
-| **False Positive Rate (FPR)** | N/A | **0.0%** (0/5 blocked) |
-| **Avg Guardrail Latency** | 0.000 ms | **0.149 ms** |
-
-![PromptShield-Bench Security Evaluation](asr_comparison.png)
-
-
-
-## Quickstart
-
-```bash
+bash
 pip install groq matplotlib colorama
 echo GROQ_API_KEY=your_api_key_here > .env
 python benchmark.py
-```
+python unicode_guardrail.py
+python interactive_demo.py
+Use code with caution.
 
+Limitations & Iterative Resolutions Across Versions
 
+• V1 Limitation → Solved in V2: V1 only matched raw ASCII keywords, so hyphen-split strings (i-g-n-o-r-e) and Base64-encoded instructions bypassed the filter. V2 resolved this by adding hyphen collapsing and validated Base64 decoding.
+• V2 Limitation → Solved in V3: V2 only handled ASCII hyphens and standard Base64, leaving it open to invisible zero-width character smuggling (\u200b), full-width Unicode text, Cyrillic/Greek homoglyph spoofing, and zero-width-split padded Base64 strings. V3 resolved these gaps through unicode_guardrail.py while keeping benign Hindi and Marathi inputs unblocked.
+• Current V3 Limitation: Obfuscation schemes beyond Base64 (such as Hex or ROT13) are not yet decoded, and rule-based pattern hits block immediately without scoring surrounding conversational intent.
 
-## Limitations & Future Work (v3)
+Future Scope (V4)
 
-
-*  For V2, we have only considered base64 encoding and English language, but the hacker can still pass the malicious content via different encoding methods like hex code encoding, ROT13, and many more; the data is verified for English language, in V2, but the data cannot be verified for any other language apart English.
-
-*  For V2, if any single occurrence and/or combination occurrence of Blocked\_Pattern is identified, we block it immediately; for this does not gives us room to check if the input data does intent any harm to the system, or is genuinely harmless.
-
-
-
-
-
+• Multi-Encoding Payload Inspection: Add validated decoders for Hex, ROT13, and URL-encoded adversarial payloads.
+• Context-Aware Intent Scoring: Pair regex rules with a lightweight semantic intent classifier so educational or defensive security discussions can be distinguished from active exploitation attempts.
+• Multi-Turn Conversation Guardrails: Track cumulative context across multi-turn chat sessions to detect gradual, split-prompt jailbreaks.
