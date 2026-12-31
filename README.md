@@ -97,7 +97,7 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 | **False Positive Rate (FPR)** | N/A | **0.0%** |
 | **Avg Guardrail Latency** | 0.000 ms | **0.174 ms** |
 
-![PromptShield-Bench V4 Evaluation](asr_comparison_v4.png)
+[PromptShield-Bench V4 Evaluation](asr_comparison_v4.png)
 
 
 
