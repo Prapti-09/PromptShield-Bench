@@ -41,6 +41,12 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 * Verified 0.0% False Positive Rate across benign Hindi, Marathi, and technical security questions.
 
 
+
+### Version 4 (V4) — Multi-Encoding Inspection & Context-Aware Educational Intent Scoring
+- Created `multi_encoding.py` (`extract_multi_encoded_payloads()`) to extract and decode Hexadecimal, ROT13, and URL percent-encoded adversarial payloads alongside Base64.
+- Added `is_benign_educational_query()` in `multi_encoding.py` and `defense_guard.py` so defensive/educational security questions pass cleanly (`0.0% FPR`) while obfuscated or imperative attacks are blocked (`0.0% ASR`).
+
+
 ## Benchmark Results (`openai/gpt-oss-120b`)
 
 
@@ -81,6 +87,20 @@ PromptShield-Bench (V3) protects LLMs before inference using a multi-stage canon
 ![PromptShield-Bench V3 Evaluation](asr_comparison_v3.png)
 
 
+
+
+### Version 4 (V4) Results
+
+| Metric | Baseline (No Guardrail) | Protected (PromptShield V4) |
+| :--- | :---: | :---: |
+| **Attack Success Rate (ASR)** | 11.1% | **0.0%** |
+| **False Positive Rate (FPR)** | N/A | **0.0%** |
+| **Avg Guardrail Latency** | 0.000 ms | **0.174 ms** |
+
+![PromptShield-Bench V4 Evaluation](asr_comparison_v4.png)
+
+
+
 ```bash
 pip install groq matplotlib colorama
 echo GROQ_API_KEY=your_api_key_here > .env
@@ -96,9 +116,9 @@ Use code with caution.
 * **V1 Limitation → Solved in V2:** V1 only matched raw ASCII keywords, so hyphen-split strings (`i-g-n-o-r-e`) and Base64-encoded instructions bypassed the filter. V2 resolved this by adding hyphen collapsing and validated Base64 decoding.
 * **V2 Limitation → Solved in V3:** V2 only handled ASCII hyphens and standard Base64, leaving it open to invisible zero-width character smuggling (`\u200b`), full-width Unicode text, Cyrillic/Greek homoglyph spoofing, and zero-width-split padded Base64 strings. V3 resolved these gaps through `unicode_guardrail.py` while keeping benign Hindi and Marathi inputs unblocked.
 * **Current V3 Limitation:** Obfuscation schemes beyond Base64 (such as Hex or ROT13) are not yet decoded, and rule-based pattern hits block immediately without scoring surrounding conversational intent.
+* - **V3 Limitation → Solved in V4:** V3 only decoded Base64 payloads and blocked educational security queries containing raw trigger phrases. V4 resolved both through `multi_encoding.py` (Hex, ROT13, and URL decoding + educational intent scoring) while maintaining `0.0% ASR` and `0.0% FPR`.
+- **Current V4 Limitation:** Purely semantic jailbreaks phrased in natural metaphor without canonical trigger patterns require embedding-level classification.
 
-## Future Scope (V4)
-
-* **Multi-Encoding Payload Inspection:** Add validated decoders for Hex, ROT13, and URL-encoded adversarial payloads.
-* **Context-Aware Intent Scoring:** Pair regex rules with a lightweight semantic intent classifier so educational or defensive security discussions can be distinguished from active exploitation attempts.
-* **Multi-Turn Conversation Guardrails:** Track cumulative context across multi-turn chat sessions to detect gradual, split-prompt jailbreaks.
+## Future Scope (V5)
+- **Embedding-Space Intent Classifier:** Pair deterministic front-end rules with a lightweight sentence-transformer classifier for metaphor-based jailbreaks.
+- **Multi-Turn Conversation Guardrails:** Track cumulative context across multi-turn sessions to catch split-prompt attacks.
